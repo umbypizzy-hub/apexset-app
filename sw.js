@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apexset-cache-v15';
+const CACHE_NAME = 'apexset-cache-v16';
 const SHELL_URL = './ApexSet.html';
 const FILES_TO_CACHE = [
   SHELL_URL,
@@ -6,7 +6,10 @@ const FILES_TO_CACHE = [
   './icon-32.png',
   './icon-192.png',
   './icon-512.png',
-  './icon-180.png'
+  './icon-180.png',
+  './screenshot-programmi.png',
+  './screenshot-allena.png',
+  './screenshot-progressi.png'
 ];
 
 self.addEventListener('install', (event) => {
