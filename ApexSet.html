@@ -353,7 +353,7 @@ function init(){
   document.getElementById('topDate').textContent = dateFmt.format(new Date());
   document.getElementById('settingsBtn').addEventListener('click', openImpostazioniModal);
   document.querySelectorAll('nav.tabs button').forEach(b=>{
-    b.addEventListener('click', ()=>{ currentTab = b.dataset.tab; if(b.dataset.tab==='programmi') programmaApertoId=null; render(); });
+    b.addEventListener('click', ()=>{ closeModal(); currentTab = b.dataset.tab; if(b.dataset.tab==='programmi') programmaApertoId=null; render(); });
   });
   currentTab = DATA.sessioneAttiva ? 'allena' : 'programmi';
   render();
@@ -530,7 +530,7 @@ function renderProgrammaDetail(programmaId){
   html += `<button class="btn danger full" id="delProgBtn" style="margin-top:16px;">Elimina programma</button>`;
   main.innerHTML = html + `<button class="fab" id="newGiornoBtn">+</button>`;
 
-  document.getElementById('backToProgrammi').addEventListener('click', ()=>{ programmaApertoId=null; render(); });
+  document.getElementById('backToProgrammi').addEventListener('click', ()=>{ closeModal(); programmaApertoId=null; render(); });
   document.getElementById('renameProgBtn').addEventListener('click', ()=> openProgrammaEditor(p.id));
   document.getElementById('toggleAttivoBtn').addEventListener('click', ()=>{
     DATA.programmaAttivoId = attivo ? null : p.id;
@@ -742,6 +742,7 @@ function setupProgrammiDragReorder(){
       } else {
         cleanup();
         if(!moved){
+          closeModal();
           programmaApertoId = card.dataset.programmaId;
           render();
         }
@@ -801,7 +802,7 @@ function renderAllena(){
       }
       main.innerHTML = html;
       const btn = document.getElementById('goToProgBtn');
-      if(btn) btn.addEventListener('click', ()=>{ currentTab='programmi'; programmaApertoId=null; render(); });
+      if(btn) btn.addEventListener('click', ()=>{ closeModal(); currentTab='programmi'; programmaApertoId=null; render(); });
       return;
     }
 
@@ -826,7 +827,7 @@ function renderAllena(){
       });
     }
     main.innerHTML = html;
-    document.getElementById('cambiaProgBtn').addEventListener('click', ()=>{ currentTab='programmi'; programmaApertoId=null; render(); });
+    document.getElementById('cambiaProgBtn').addEventListener('click', ()=>{ closeModal(); currentTab='programmi'; programmaApertoId=null; render(); });
     main.querySelectorAll('[data-start]').forEach(el=>{
       el.addEventListener('click', ()=> startSessione(programma.id, el.dataset.start));
     });
@@ -1324,6 +1325,10 @@ function escapeAttr(str){ return escapeHtml(str); }
 
 /* ============ init ============ */
 init();
+
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden) closeModal();
+});
 
 if('serviceWorker' in navigator && (location.protocol==='http:' || location.protocol==='https:')){
   window.addEventListener('load', ()=>{
