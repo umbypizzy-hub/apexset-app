@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apexset-cache-v16';
+const CACHE_NAME = 'apexset-cache-v17';
 const SHELL_URL = './ApexSet.html';
 const FILES_TO_CACHE = [
   SHELL_URL,
