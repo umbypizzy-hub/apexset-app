@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apexset-cache-v13';
+const CACHE_NAME = 'apexset-cache-v15';
 const SHELL_URL = './ApexSet.html';
 const FILES_TO_CACHE = [
   SHELL_URL,
@@ -54,6 +54,50 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       }).catch(() => cached);
+    })
+  );
+});
+
+// Background Sync: riprova a sincronizzare quando torna la connessione
+// (qui non c'e' un server remoto con cui sincronizzare, i dati restano
+// gia' salvati in locale su ogni dispositivo: predisposizione per il futuro)
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'apexset-sync') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+// Periodic Background Sync: aggiornamento periodico in background
+// (richiede che il browser conceda il permesso periodicsync; nessuna
+// azione remota da eseguire al momento, predisposizione per il futuro)
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'apexset-refresh') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+// Notifiche push: richiederebbero un server che invii le notifiche
+// (VAPID keys + endpoint di sottoscrizione), che qui non abbiamo.
+// Il codice e' pronto: se in futuro arrivasse una push la mostrerebbe.
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.text() : 'Nuovo aggiornamento da ApexSet';
+  event.waitUntil(
+    self.registration.showNotification('ApexSet', {
+      body: data,
+      icon: './icon-192.png',
+      badge: './icon-192.png'
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window' }).then((list) => {
+      for (const client of list) {
+        if (client.url.includes('ApexSet.html') && 'focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow('./ApexSet.html');
     })
   );
 });

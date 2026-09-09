@@ -1,13 +1,78 @@
 {
+  "id": "/ApexSet.html",
   "name": "ApexSet — Allenamento",
   "short_name": "ApexSet",
+  "description": "App personale di allenamento: crea i tuoi programmi, segui le sessioni in palestra e tieni traccia dei progressi nel tempo.",
   "start_url": "./ApexSet.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "tabbed", "standalone"],
+  "orientation": "portrait",
   "background_color": "#121212",
   "theme_color": "#121212",
+  "lang": "it",
+  "dir": "ltr",
+  "categories": ["health", "fitness", "sports", "lifestyle"],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "iarc_rating_id": "",
+  "launch_handler": { "client_mode": "focus-existing" },
+  "protocol_handlers": [
+    { "protocol": "web+apexset", "url": "./ApexSet.html?p=%s" }
+  ],
+  "scope_extensions": [],
+  "share_target": {
+    "action": "./ApexSet.html",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "file_handlers": [
+    {
+      "action": "./ApexSet.html",
+      "accept": { "application/json": [".json"] },
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Allena",
+      "short_name": "Allena",
+      "description": "Vai direttamente alla sessione di allenamento",
+      "url": "./ApexSet.html?tab=allena",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Programmi",
+      "short_name": "Programmi",
+      "description": "Vai ai tuoi programmi di allenamento",
+      "url": "./ApexSet.html?tab=programmi",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Progressi",
+      "short_name": "Progressi",
+      "description": "Vai al calendario dei progressi",
+      "url": "./ApexSet.html?tab=progressi",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "ApexSet Prossimo Allenamento",
+      "short_name": "ApexSet",
+      "description": "Mostra il prossimo giorno di allenamento del programma attivo",
+      "tag": "prossimo-allenamento",
+      "ms_ac_template": "./ApexSet.html",
+      "data": "./manifest.json",
+      "type": "application/json",
+      "screenshots": [],
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "edge_side_panel": { "preferred_width": 400 },
+  "note_taking": { "new_note_url": "./ApexSet.html" },
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]

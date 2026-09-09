@@ -367,8 +367,39 @@ function init(){
   document.querySelectorAll('nav.tabs button').forEach(b=>{
     b.addEventListener('click', ()=>{ closeModal(); currentTab = b.dataset.tab; if(b.dataset.tab==='programmi') programmaApertoId=null; render(); });
   });
-  currentTab = DATA.sessioneAttiva ? 'allena' : 'programmi';
+
+  // supporto alle scorciatoie del manifest (?tab=allena / programmi / progressi)
+  const params = new URLSearchParams(location.search);
+  const tabParam = params.get('tab');
+  if(tabParam && ['programmi','allena','progressi'].includes(tabParam)){
+    currentTab = tabParam;
+  } else {
+    currentTab = DATA.sessioneAttiva ? 'allena' : 'programmi';
+  }
   render();
+
+  // supporto all'apertura diretta di file .json (file_handlers) per importare un programma al volo
+  if('launchQueue' in window){
+    window.launchQueue.setConsumer(async (launchParams)=>{
+      if(!launchParams.files || launchParams.files.length===0) return;
+      try{
+        const fileHandle = launchParams.files[0];
+        const file = await fileHandle.getFile();
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        let arr = Array.isArray(parsed) ? parsed : (parsed.programmi || parsed.schede || []);
+        if(!Array.isArray(arr) || arr.length===0){ showToast('File non valido: nessun dato trovato'); return; }
+        const nuoviProgrammi = (arr[0] && Array.isArray(arr[0].giorni)) ? arr : groupFlatSchede(arr);
+        const { countP, countG } = mergeProgrammi(nuoviProgrammi);
+        saveData();
+        currentTab = 'programmi'; programmaApertoId = null;
+        render();
+        showToast(`Importati: ${countP} nuovi programmi, ${countG} giorni aggiunti`);
+      }catch(err){
+        showToast('Errore aprendo il file: ' + err.message);
+      }
+    });
+  }
 }
 
 function closeModal(){ modalRoot.innerHTML=''; }
