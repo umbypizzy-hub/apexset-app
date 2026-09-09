@@ -77,6 +77,11 @@
     position:relative; z-index:50; touch-action:none;
   }
   #programmiList{ position:relative; }
+  #programmiList .card{
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+    touch-action:pan-y;
+  }
   #programmiList .card{ transition:transform 0.05s; }
   #programmiList .card.dragging{ transition:none; }
   .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -341,6 +346,13 @@ function groupFlatSchede(schedeArray){
 let currentTab = 'programmi';
 let programmaApertoId = null; // per la vista dettaglio programma nella tab Programmi
 let restTimer = { seconds: 0, total: 0, interval: null, active: false };
+
+// blocco di sicurezza per i "click fantasma" generati dal browser dopo un tocco
+// gia' gestito manualmente (es. dopo il drag&drop dei programmi)
+let suppressClickUntil = 0;
+document.addEventListener('click', (e)=>{
+  if(Date.now() < suppressClickUntil){ e.stopPropagation(); e.preventDefault(); }
+}, true);
 
 const main = document.getElementById('main');
 const modalRoot = document.getElementById('modalRoot');
@@ -732,7 +744,9 @@ function setupProgrammiDragReorder(){
 
     function onUp(e){
       clearTimeout(pressTimer);
+      suppressClickUntil = Date.now() + 400;
       if(dragging){
+        e.preventDefault();
         card.classList.remove('dragging');
         card.style.transform = '';
         cleanup();
@@ -742,6 +756,7 @@ function setupProgrammiDragReorder(){
       } else {
         cleanup();
         if(!moved){
+          e.preventDefault();
           closeModal();
           programmaApertoId = card.dataset.programmaId;
           render();
