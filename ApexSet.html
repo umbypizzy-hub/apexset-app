@@ -850,8 +850,9 @@ function renderAllena(){
   }
 
   const sess = DATA.sessioneAttiva;
-  let html = `<div class="row" style="margin-bottom:4px;">
-    <h2 class="section-title" style="margin:0;">${escapeHtml(sess.giornoNome)}</h2>
+  let html = `<div class="row" style="margin-bottom:4px; gap:8px;">
+    <h2 class="section-title" style="margin:0; flex:1;">${escapeHtml(sess.giornoNome)}</h2>
+    <button class="btn ghost" id="cancelSessBtn" style="padding:8px 10px; font-size:12px;">Annulla</button>
     <button class="btn ghost" id="endSessBtn">Termina</button>
   </div>
   <div class="muted" style="margin-bottom:14px;">${escapeHtml(sess.programmaNome)}</div>`;
@@ -908,6 +909,9 @@ function renderAllena(){
 
   document.getElementById('endSessBtn').addEventListener('click', ()=>{
     confirmDialog('Terminare e salvare questo allenamento?', ()=> terminaSessione());
+  });
+  document.getElementById('cancelSessBtn').addEventListener('click', ()=>{
+    confirmDialog('Annullare questo allenamento? Non verrà salvato nulla nello storico, e potrai scegliere un altro giorno.', ()=> annullaSessione());
   });
   main.querySelectorAll('[data-adj]').forEach(b=>{
     b.addEventListener('click', ()=>{
@@ -1022,6 +1026,14 @@ function terminaSessione(){
   saveData();
   currentTab = 'progressi';
   calView = { year: new Date().getFullYear(), month: new Date().getMonth() };
+  render();
+}
+
+function annullaSessione(){
+  DATA.sessioneAttiva = null;
+  stopRestTimer();
+  saveData();
+  closeModal();
   render();
 }
 
