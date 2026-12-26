@@ -1884,11 +1884,29 @@ document.addEventListener('visibilitychange', ()=>{
   closeModal();
   if(restTimer.active) tieniSchermoAcceso();
   aggiornaRestTimer();
+  cercaAggiornamento();
+  applicaAggiornamento();
 });
 
+/* Aggiornamento dell'app: a ogni apertura e a ogni ritorno in primo piano controlla se c'e' una
+   versione nuova, e la mostra appena non interrompe nulla (finestra aperta, campo in uso, riposo). */
+let registrazioneSW = null, versioneNuova = false;
+function cercaAggiornamento(){ if(registrazioneSW) registrazioneSW.update().catch(()=>{}); }
+function applicaAggiornamento(){
+  if(!versioneNuova || restTimer.active || modalRoot.innerHTML || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  versioneNuova = false;
+  saveData(); // conserva anche pesi e ripetizioni regolati ma non ancora registrati
+  location.reload();
+}
+
 if('serviceWorker' in navigator && (location.protocol==='http:' || location.protocol==='https:')){
+  let controllata = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(!controllata){ controllata = true; return; } // primo avvio in assoluto: niente da ricaricare
+    versioneNuova = true; applicaAggiornamento();
+  });
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache:'none' }).then(r=>{ registrazioneSW = r; cercaAggiornamento(); }).catch(()=>{});
   });
 }
 </script>

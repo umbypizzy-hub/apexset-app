@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apexset-cache-v49';
+const CACHE_NAME = 'apexset-cache-v50';
 const SHELL_URL = './ApexSet.html';
 const FILES_TO_CACHE = [
   SHELL_URL,
@@ -29,9 +29,14 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys().then((keys) => {
+      // le pagine fino alla v49 non sanno aggiornarsi da sole: le ricarica il service worker, una volta sola
+      const daRicaricare = keys.some((k) => /^apexset-cache-v(3\d|4\d)$/.test(k));
+      return Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        .then(() => self.clients.claim())
+        .then(() => daRicaricare ? self.clients.matchAll({ type: 'window' }) : [])
+        .then((list) => { list.forEach((c) => c.navigate(c.url).catch(() => {})); });
+    })
   );
 });
 
@@ -40,7 +45,8 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).catch(() =>
+      // GitHub Pages fa tenere la pagina per 10 minuti: 'no-cache' chiede sempre se ce n'e' una nuova
+      fetch(req, { cache: 'no-cache' }).catch(() =>
         caches.match(SHELL_URL, { ignoreSearch: true }).then((cached) => cached || Response.error())
       )
     );
