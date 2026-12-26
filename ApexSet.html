@@ -87,11 +87,11 @@
   .eyebrow{ color:var(--accent); margin-bottom:8px; }
   .menu-title, .section-title{ color:var(--muted); margin:0 0 10px 4px; }
   .hero-title{
-    font-family:var(--font-display); font-weight:400; font-size:36px; line-height:1;
-    letter-spacing:0.3px; text-transform:uppercase; color:var(--text); margin:2px 4px 16px;
+    font-family:var(--font-display); font-weight:400; font-size:28px; line-height:1.05;
+    letter-spacing:0.3px; text-transform:uppercase; color:var(--text); margin:0 4px 14px;
     overflow-wrap:anywhere;
   }
-  .hero-title .accent-line{ color:var(--accent); display:block; }
+  .hero-title .accent-line{ color:var(--accent); }
   .hero-sub{ color:var(--muted); font-size:14px; line-height:1.5; margin:-6px 4px 18px; }
   .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 
@@ -116,7 +116,7 @@
   }
   #programmiList .list-card.dragging{ transition:none; }
   .lc-title{
-    font-family:var(--font-display); font-size:21px; line-height:1.1; text-transform:uppercase; letter-spacing:0.4px;
+    font-family:var(--font-display); font-size:18px; line-height:1.15; text-transform:uppercase; letter-spacing:0.4px;
     overflow-wrap:anywhere;
   }
   .lc-sub{ color:var(--muted); font-size:13px; margin-top:5px; }
@@ -131,7 +131,7 @@
   /* prossimo allenamento: il riquadro principale di Allena */
   .next-card{ background:var(--surface); border-radius:var(--radius); padding:20px 18px 18px; margin-bottom:24px; }
   .next-card .nc-title{
-    font-family:var(--font-display); font-size:30px; line-height:1.05; letter-spacing:0.3px;
+    font-family:var(--font-display); font-size:24px; line-height:1.1; letter-spacing:0.3px;
     text-transform:uppercase; margin:0 0 14px; font-weight:400; overflow-wrap:anywhere;
   }
   .next-card .nc-sub{ color:var(--muted); font-size:13px; margin:14px 0 16px; }
@@ -172,7 +172,7 @@
   .badge{
     display:inline-block; background:var(--accent-dim); color:var(--accent);
     font-family:var(--font-mono); font-weight:500; font-size:11px; line-height:1; padding:5px 8px; border-radius:8px;
-    letter-spacing:0.6px; margin-left:6px; vertical-align:2px; white-space:nowrap;
+    letter-spacing:0.6px; margin-left:6px; vertical-align:1px; white-space:nowrap;
   }
   .badge.off{ background:var(--well); color:var(--muted); }
 
@@ -228,7 +228,7 @@
   label.field:first-child{ margin-top:0; }
   .ex-item input[type=text]{ font-weight:600; }
   input[type=text].giorno-name-input{
-    font-family:var(--font-display); font-size:24px; line-height:1.1; padding:13px 14px 11px; text-transform:uppercase; letter-spacing:0.3px;
+    font-family:var(--font-display); font-size:20px; line-height:1.1; padding:15px 14px 11px; text-transform:uppercase; letter-spacing:0.3px;
   }
 
   .ex-item, .detail-ex-box{ background:var(--surface-2); border-radius:var(--radius); padding:14px; margin-bottom:10px; }
@@ -244,7 +244,7 @@
     width:40px; height:44px; padding:0; flex-shrink:0; margin-right:-8px;
   }
 
-  .ex-name{ font-family:var(--font-display); font-size:20px; line-height:1; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.4px; }
+  .ex-name{ font-family:var(--font-display); font-size:18px; line-height:1; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.4px; }
   .serie-chips{ display:flex; flex-wrap:wrap; gap:8px; }
   .serie-chip{ background:var(--well); border-radius:20px; padding:7px 12px; font-size:13px; font-weight:600; }
   .serie-chip.skipped{ color:var(--muted); font-weight:500; }
@@ -253,10 +253,10 @@
   .ex-block{ background:var(--surface); border-radius:var(--radius); padding:18px 16px 16px; margin-bottom:10px; }
   .ex-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
   .ex-head h3{
-    font-family:var(--font-display); font-size:23px; line-height:1.05; margin:0; font-weight:400;
+    font-family:var(--font-display); font-size:20px; line-height:1.1; margin:0; font-weight:400;
     text-transform:uppercase; letter-spacing:0.3px; min-width:0; overflow-wrap:anywhere;
   }
-  .ex-head .count{ font-family:var(--font-mono); font-size:13px; color:var(--muted); padding-top:3px; flex-shrink:0; }
+  .ex-head .count{ font-family:var(--font-mono); font-size:13px; color:var(--muted); padding-top:2px; flex-shrink:0; }
   .ex-block.completed h3, .ex-block.skipped h3{ color:var(--muted); }
   .ex-block.completed .count{ color:var(--accent); }
 
@@ -336,7 +336,7 @@
   .calendar-card{ background:var(--surface); border-radius:var(--radius); padding:18px 14px; }
   .calendar-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
   .calendar-nav .nav-icon-btn{ background:var(--surface-2); }
-  .calendar-nav .label{ font-family:var(--font-display); font-size:23px; line-height:1; text-transform:uppercase; letter-spacing:0.4px; padding-top:3px; }
+  .calendar-nav .label{ font-family:var(--font-display); font-size:20px; line-height:1; text-transform:uppercase; letter-spacing:0.4px; padding-top:3px; }
   .calendar-grid{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px 0; justify-items:center; }
   .calendar-weekday{ font-family:var(--font-mono); font-size:12px; color:var(--muted); padding-bottom:4px; }
   .calendar-day{
@@ -369,7 +369,7 @@
     border-radius:26px 26px 0 0; padding:24px 18px calc(20px + env(safe-area-inset-bottom, 0px)); max-height:88vh; overflow-y:auto;
   }
   .modal h2{
-    font-family:var(--font-display); font-weight:400; font-size:26px; line-height:1.05; letter-spacing:0.3px;
+    font-family:var(--font-display); font-weight:400; font-size:22px; line-height:1.1; letter-spacing:0.3px;
     text-transform:uppercase; margin:0 0 8px; overflow-wrap:anywhere;
   }
   .modal h2 + .btn, .modal h2 + .card, .modal h2 + .field{ margin-top:16px; }
@@ -578,7 +578,7 @@ function renderImpostazioni(){
       </button>`;
   const attivo = DATA.programmi.find(p=>p.id===DATA.programmaAttivoId);
   let html = `
-    <h1 class="hero-title">LE TUE<span class="accent-line">IMPOSTAZIONI</span></h1>
+    <h1 class="hero-title">LE TUE <span class="accent-line">IMPOSTAZIONI</span></h1>
 
     <h2 class="menu-title">Allenamento</h2>
     <div class="menu">
@@ -646,7 +646,7 @@ function renderProgrammi(){
         ${icona(ICONA_INDIETRO, 2.4)}
       </button>
     </div>
-    <h1 class="hero-title">I TUOI<span class="accent-line">PROGRAMMI</span></h1>`;
+    <h1 class="hero-title">I TUOI <span class="accent-line">PROGRAMMI</span></h1>`;
   if(DATA.programmi.length===0){
     html += `<div class="empty"><div class="big">Ancora nessun programma</div>Crea il tuo primo piano d'allenamento, oppure importane uno da file</div>`;
   } else {
@@ -1127,7 +1127,7 @@ function renderAllena(){
 
     if(!programma){
       let html = `
-        <h1 class="hero-title">INIZIA UNA<span class="accent-line">SESSIONE</span></h1>`;
+        <h1 class="hero-title">INIZIA UNA <span class="accent-line">SESSIONE</span></h1>`;
       if(DATA.programmi.length===0){
         html += `<div class="hero-sub">Non hai ancora nessun programma. Crea il tuo primo piano d'allenamento, oppure importalo da file.</div>`;
       } else {
@@ -1141,7 +1141,7 @@ function renderAllena(){
     }
 
     let html = `
-      <h1 class="hero-title">SCEGLI IL TUO<span class="accent-line">ALLENAMENTO</span></h1>
+      <h1 class="hero-title">SCEGLI IL TUO <span class="accent-line">ALLENAMENTO</span></h1>
       <div class="prog-row">
         <span>${escapeHtml(programma.nome)}</span>
         <button class="manage-link" id="cambiaProgBtn">Cambia</button>
@@ -1515,7 +1515,7 @@ function renderProgressi(){
   const today = new Date();
 
   let html = `
-    <h1 class="hero-title">I TUOI<span class="accent-line">PROGRESSI</span></h1>
+    <h1 class="hero-title">I TUOI <span class="accent-line">PROGRESSI</span></h1>
     <div class="hero-sub">Tocca un giorno per vedere un allenamento o aggiungerne uno.</div>
 
     <div class="calendar-card">
