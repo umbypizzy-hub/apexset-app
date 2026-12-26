@@ -442,27 +442,6 @@
   .legend-item .dot-accent{ background:var(--accent); box-shadow:0 0 8px rgba(0,168,255,0.6); }
   .legend-item .dot-rest{ background:var(--surface-2); border:1px solid var(--line); }
 
-  .grafico-card .g-titolo{
-    font-family:var(--font-cond); font-weight:800; font-size:18px; text-transform:uppercase;
-    letter-spacing:0.5px; margin:0 0 12px; text-shadow:0 1px 3px rgba(0,0,0,0.4);
-  }
-  .grafico-card .g-lettura{ margin:16px 0 6px; min-height:42px; }
-  .grafico-card .g-lettura .v{ font-size:20px; font-weight:700; }
-  .grafico-card .g-lettura .d{ color:var(--muted); font-size:12px; margin-top:2px; }
-  .grafico-card svg.grafico{ display:block; width:100%; height:auto; touch-action:pan-y; cursor:pointer; }
-  .grafico-card svg.grafico:focus{ outline:none; }
-  .grafico-card svg.grafico:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
-  .grafico-card svg.grafico text{ fill:var(--muted); font-family:var(--font-body); font-size:11px; }
-  .grafico-card .pr-stats .stat{ min-width:0; padding:10px 4px; }
-  .grafico-card .pr-stats .stat .n{ color:var(--text); font-size:17px; white-space:nowrap; }
-  .grafico-card .pr-stats .stat .l{ font-size:11px; }
-  .grafico-card details{ margin-top:14px; }
-  .grafico-card summary{ color:var(--accent); font-size:13px; font-weight:700; padding:8px 0; cursor:pointer; }
-  .grafico-card table{ width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
-  .grafico-card th{ color:var(--muted); font-size:11px; text-align:left; font-weight:600; padding:6px 0; }
-  .grafico-card td{ border-top:1px solid var(--line); padding:9px 0; }
-  .grafico-card th:last-child, .grafico-card td:last-child{ text-align:right; }
-
 
   select{
     background:var(--surface-2); border:1px solid var(--line); color:var(--text);
@@ -504,10 +483,6 @@
   <main id="main"></main>
   <div id="modalRoot"></div>
   <nav class="tabs">
-    <button data-tab="programmi">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 8h16M4 16h10"/></svg>
-      Programmi
-    </button>
     <button data-tab="allena">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2"/></svg>
       Allena
@@ -574,8 +549,9 @@ function groupFlatSchede(schedeArray){
 }
 
 /* ============ NAV STATE ============ */
-let currentTab = 'programmi';
-let programmaApertoId = null; // per la vista dettaglio programma nella tab Programmi
+let currentTab = 'allena';
+let programmiDa = 'impostazioni'; // da dove si e' aperto Programmi: 'impostazioni' o 'allena'
+let programmaApertoId = null; // programma aperto nel dettaglio
 let restTimer = { endsAt: 0, interval: null, active: false, avvisato: false };
 
 // blocco di sicurezza per i "click fantasma" generati dal browser dopo un tocco
@@ -599,16 +575,16 @@ function init(){
   saveData();
   document.getElementById('topDate').textContent = dateFmt.format(new Date());
   document.querySelectorAll('nav.tabs button').forEach(b=>{
-    b.addEventListener('click', ()=>{ closeModal(); currentTab = b.dataset.tab; if(b.dataset.tab==='programmi') programmaApertoId=null; render(); });
+    b.addEventListener('click', ()=>{ closeModal(); currentTab = b.dataset.tab; programmaApertoId=null; render(); });
   });
 
   // supporto alle scorciatoie del manifest (?tab=allena / programmi / progressi)
   const params = new URLSearchParams(location.search);
   const tabParam = params.get('tab');
-  if(tabParam && ['programmi','allena','progressi'].includes(tabParam)){
+  if(tabParam && ['programmi','allena','progressi','impostazioni'].includes(tabParam)){
     currentTab = tabParam;
   } else {
-    currentTab = DATA.sessioneAttiva ? 'allena' : 'programmi';
+    currentTab = 'allena';
   }
   render();
 
@@ -627,7 +603,7 @@ function init(){
         const nuoviProgrammi = (arr[0] && Array.isArray(arr[0].giorni)) ? arr : groupFlatSchede(arr);
         const { countP, countG } = mergeProgrammi(nuoviProgrammi);
         saveData();
-        currentTab = 'programmi'; programmaApertoId = null;
+        currentTab = 'programmi'; programmiDa = 'impostazioni'; programmaApertoId = null;
         render();
         showToast(`Importati: ${countP} nuovi programmi, ${countG} giorni aggiunti`);
       }catch(err){
@@ -666,6 +642,7 @@ function showToast(messaggio){
 }
 
 function renderImpostazioni(){
+  const attivo = DATA.programmi.find(p=>p.id===DATA.programmaAttivoId);
   let html = `
     <div class="eyebrow">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -673,6 +650,16 @@ function renderImpostazioni(){
     </div>
     <h1 class="hero-title">LE TUE<span class="accent-line">IMPOSTAZIONI</span></h1>
     <div class="hero-sub">Regola i dettagli dell'app per allenarti nel modo che preferisci.</div>
+
+    <div class="list-card tap" id="apriProgrammiBtn" role="button" tabindex="0">
+      <div>
+        <div class="lc-title">Programmi</div>
+        <div class="lc-sub">${attivo ? 'Attivo: ' + escapeHtml(attivo.nome) : DATA.programmi.length ? 'Nessun programma attivo' : 'Crea o importa il primo programma'}</div>
+      </div>
+      <div class="play-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </div>
 
     <div class="card">
     <label class="field" style="margin-top:0;">Tempo di recupero tra le serie</label>
@@ -686,6 +673,9 @@ function renderImpostazioni(){
 
   main.innerHTML = html;
 
+  const apriBtn = document.getElementById('apriProgrammiBtn');
+  apriBtn.addEventListener('click', ()=> apriProgrammi('impostazioni'));
+  apriBtn.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); apriProgrammi('impostazioni'); } });
   document.getElementById('restMinusSet').addEventListener('click', ()=>{
     DATA.impostazioni.restSeconds = Math.max(15, DATA.impostazioni.restSeconds - 15);
     saveData();
@@ -702,7 +692,7 @@ function renderImpostazioni(){
 /* ============ RENDER ROOT ============ */
 function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>{
-    b.classList.toggle('active', b.dataset.tab === currentTab);
+    b.classList.toggle('active', b.dataset.tab === (currentTab==='programmi' ? 'impostazioni' : currentTab));
   });
   if(currentTab==='programmi') renderProgrammi();
   else if(currentTab==='allena') renderAllena();
@@ -713,10 +703,18 @@ function render(){
 /* ============================================================
    TAB: PROGRAMMI
    ============================================================ */
+function apriProgrammi(da){
+  closeModal(); currentTab = 'programmi'; programmiDa = da; programmaApertoId = null; render();
+}
+
 function renderProgrammi(){
   if(programmaApertoId){ renderProgrammaDetail(programmaApertoId); return; }
 
-  let html = `
+  let html = `<div class="back-row">
+      <button class="nav-icon-btn" id="esciProgrammiBtn" aria-label="${programmiDa==='allena' ? 'Torna ad Allena' : 'Torna a Impostazioni'}">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
     <div class="eyebrow">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
       IL TUO PIANO
@@ -745,6 +743,7 @@ function renderProgrammi(){
   main.innerHTML = html + `<button class="fab" id="newProgrammaBtn">+</button>`;
 
   setupProgrammiDragReorder();
+  document.getElementById('esciProgrammiBtn').addEventListener('click', ()=>{ closeModal(); currentTab = programmiDa; render(); });
   document.getElementById('newProgrammaBtn').addEventListener('click', openFabMenu);
   document.getElementById('importFile').addEventListener('change', handleImportFile);
   document.getElementById('importFile').addEventListener('change', handleImportFile);
@@ -1227,14 +1226,14 @@ function renderAllena(){
         </div>
         <h1 class="hero-title">INIZIA UNA<span class="accent-line">SESSIONE</span></h1>`;
       if(DATA.programmi.length===0){
-        html += `<div class="hero-sub">Non hai ancora nessun programma. Vai nella tab Programmi per costruire il tuo primo piano d'allenamento.</div>`;
+        html += `<div class="hero-sub">Non hai ancora nessun programma. Crea il tuo primo piano d'allenamento, oppure importalo da file.</div>`;
       } else {
-        html += `<div class="hero-sub">Non hai un programma attivo. Vai nella tab Programmi, aprine uno e tocca "Imposta come attivo".</div>`;
-        html += `<button class="btn primary full" id="goToProgBtn">Vai a Programmi</button>`;
+        html += `<div class="hero-sub">Non hai un programma attivo. Vai in Programmi, aprine uno e tocca "Imposta come attivo".</div>`;
       }
+      html += `<button class="btn primary full" id="goToProgBtn">Vai a Programmi</button>`;
       main.innerHTML = html;
       const btn = document.getElementById('goToProgBtn');
-      if(btn) btn.addEventListener('click', ()=>{ closeModal(); currentTab='programmi'; programmaApertoId=null; render(); });
+      if(btn) btn.addEventListener('click', ()=> apriProgrammi('allena'));
       return;
     }
 
@@ -1256,7 +1255,7 @@ function renderAllena(){
       </div>`;
 
     if(programma.giorni.length===0){
-      html += `<div class="empty"><div class="big">Questo programma è ancora vuoto</div>Aggiungi un giorno dalla tab Programmi per iniziare ad allenarti</div>`;
+      html += `<div class="empty"><div class="big">Questo programma è ancora vuoto</div>Tocca Cambia e aggiungi un giorno al programma per iniziare ad allenarti</div>`;
     } else {
       programma.giorni.forEach(g=>{
         html += `<div class="list-card tap" data-start="${g.id}">
@@ -1271,7 +1270,7 @@ function renderAllena(){
       });
     }
     main.innerHTML = html;
-    document.getElementById('cambiaProgBtn').addEventListener('click', ()=>{ closeModal(); currentTab='programmi'; programmaApertoId=null; render(); });
+    document.getElementById('cambiaProgBtn').addEventListener('click', ()=> apriProgrammi('allena'));
     main.querySelectorAll('[data-start]').forEach(el=>{
       el.addEventListener('click', ()=> startSessione(programma.id, el.dataset.start));
     });
@@ -1645,11 +1644,9 @@ function renderProgressi(){
       <div class="legend-item"><span class="dot dot-accent"></span>Allenamento</div>
       <div class="legend-item"><span class="dot dot-rest"></span>Riposo (tocca per aggiungere)</div>
     </div>
-    </div>
-    <div class="calendar-card grafico-card" id="graficoCard"></div>`;
+    </div>`;
 
   main.innerHTML = html;
-  renderGraficoEsercizio();
   document.getElementById('calPrev').addEventListener('click', ()=> shiftMonth(-1));
   document.getElementById('calNext').addEventListener('click', ()=> shiftMonth(1));
   main.querySelectorAll('[data-cal-day]').forEach(el=>{
@@ -1661,156 +1658,6 @@ function renderProgressi(){
       else openNuovaSessioneSetup(dateObj);
     });
   });
-}
-
-/* ---- grafico dei progressi per esercizio (sola lettura: non modifica DATA) ---- */
-let graficoEsercizio = null; // chiave dell'esercizio scelto
-
-// maiuscole e spazi in piu' non contano: "Panca  piana" e "panca piana" sono lo stesso esercizio
-function chiaveEsercizio(nome){ return String(nome||'').trim().replace(/\s+/g,' ').toLowerCase(); }
-
-// per ogni esercizio, un punto al giorno: la serie piu' pesante (a parita' di peso, quella con piu' ripetizioni)
-function datiGraficoEsercizi(){
-  const mappa = new Map();
-  [...DATA.storico]
-    .filter(s => s && !isNaN(new Date(s.data)))
-    .sort((a,b)=> new Date(a.data) - new Date(b.data))
-    .forEach(sess=>{
-      const d = new Date(sess.data);
-      const giorno = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-      (sess.esercizi||[]).forEach(ex=>{
-        const chiave = chiaveEsercizio(ex.nome);
-        if(!chiave) return;
-        (ex.serie||[]).forEach(serie=>{
-          const peso = Number(serie.peso)||0, reps = Number(serie.reps)||0;
-          if(serie.saltata || reps<=0) return;
-          if(!mappa.has(chiave)) mappa.set(chiave, { chiave, nome:'', punti:[] });
-          const e = mappa.get(chiave);
-          e.nome = String(ex.nome).trim();
-          let p = e.punti[e.punti.length-1];
-          if(!p || p.giorno!==giorno){ p = { giorno, peso, reps }; e.punti.push(p); }
-          else if(peso>p.peso || (peso===p.peso && reps>p.reps)){ p.peso = peso; p.reps = reps; }
-        });
-      });
-    });
-  return [...mappa.values()].sort((a,b)=> a.nome.localeCompare(b.nome, 'it'));
-}
-
-// 3-5 tacche a valori tondi che contengono tutti i dati
-function taccheAsse(min, max, soloInteri){
-  if(min===max){ const m = Math.max(min*0.1, soloInteri?1:2.5); min = Math.max(0, min-m); max += m; }
-  const grezzo = (max-min)/3, base = Math.pow(10, Math.floor(Math.log10(grezzo)));
-  let passo = [1,2,2.5,5,10].map(k=>k*base).find(p=>p>=grezzo);
-  if(soloInteri) passo = Math.ceil(passo);
-  const tacche = [];
-  for(let i=Math.floor(min/passo); ; i++){
-    tacche.push(Math.round(i*passo*100)/100);
-    if(i*passo >= max) break;
-  }
-  return tacche;
-}
-
-function renderGraficoEsercizio(){
-  const card = document.getElementById('graficoCard');
-  const lista = datiGraficoEsercizi();
-  if(!lista.length){
-    card.innerHTML = `<div class="g-titolo">Andamento esercizi</div>
-      <div class="muted">Qui vedrai come cambiano i pesi di ogni esercizio, dopo il primo allenamento registrato.</div>`;
-    return;
-  }
-  let es = lista.find(e=>e.chiave===graficoEsercizio);
-  if(!es){ // all'inizio: l'esercizio allenato piu' di recente, a parita' quello con piu' storico
-    es = lista.reduce((a,b)=>{
-      const ga = a.punti[a.punti.length-1].giorno, gb = b.punti[b.punti.length-1].giorno;
-      return gb>ga || (gb===ga && b.punti.length>a.punti.length) ? b : a;
-    });
-    graficoEsercizio = es.chiave;
-  }
-
-  const punti = es.punti, n = punti.length;
-  const corpoLibero = punti.every(p=>p.peso===0); // senza pesi si guardano le ripetizioni
-  const val = p => corpoLibero ? p.reps : p.peso;
-  const unita = corpoLibero ? 'rip' : 'kg';
-  const num = v => v.toLocaleString('it-IT', { maximumFractionDigits:2 });
-  const data = (t, opz) => new Date(t).toLocaleDateString('it-IT', opz);
-  const dataLunga = t => data(t, { day:'numeric', month:'short', year:'numeric' });
-  const serieTxt = p => corpoLibero ? `${num(p.reps)} rip` : `${num(p.peso)} kg × ${num(p.reps)}`;
-  const record = punti.reduce((a,p)=> val(p)>val(a) ? p : a);
-  const diff = val(punti[n-1]) - val(punti[0]);
-
-  // geometria: il viewBox segue la larghezza reale, cosi' i testi restano leggibili
-  const W = Math.max(240, card.clientWidth - 32), H = 210, sopra = 12, sotto = 26, destra = 10;
-  const tacche = taccheAsse(Math.min(...punti.map(val)), Math.max(...punti.map(val)), corpoLibero);
-  const sinistra = 12 + Math.max(...tacche.map(t=>num(t).length))*7;
-  const y0 = tacche[0], y1 = tacche[tacche.length-1];
-  const t0 = punti[0].giorno, t1 = punti[n-1].giorno;
-  const px = p => n===1 ? (sinistra+W-destra)/2 : sinistra+6 + (p.giorno-t0)/(t1-t0)*(W-destra-sinistra-12);
-  const py = v => H-sotto - (v-y0)/(y1-y0)*(H-sotto-sopra);
-  const coord = p => `${px(p).toFixed(1)},${py(val(p)).toFixed(1)}`;
-  const punto = (p, r) => `<circle cx="${px(p).toFixed(1)}" cy="${py(val(p)).toFixed(1)}" r="${r}" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
-  const opzData = new Date(t0).getFullYear()===new Date(t1).getFullYear()
-    ? { day:'numeric', month:'short' } : { month:'short', year:'numeric' };
-
-  card.innerHTML = `
-    <div class="g-titolo">Andamento esercizi</div>
-    <select id="graficoSelect" aria-label="Esercizio">
-      ${lista.map(e=>`<option value="${escapeAttr(e.chiave)}" ${e===es?'selected':''}>${escapeHtml(e.nome)}</option>`).join('')}
-    </select>
-    <div class="g-lettura" aria-live="polite"><div class="v"></div><div class="d"></div></div>
-    <svg class="grafico" viewBox="0 0 ${W} ${H}" tabindex="0" role="img"
-      aria-label="${escapeAttr(es.nome)}: ${corpoLibero?'ripetizioni massime':'peso massimo'} per allenamento, da ${num(val(punti[0]))} a ${num(val(punti[n-1]))} ${unita}">
-      ${tacche.map(t=>`<line x1="${sinistra}" x2="${W-destra}" y1="${py(t)}" y2="${py(t)}" stroke="var(--line)"/>
-        <text x="${sinistra-8}" y="${py(t)+4}" text-anchor="end">${num(t)}</text>`).join('')}
-      ${n===1
-        ? `<text x="${px(punti[0])}" y="${H-6}" text-anchor="middle">${data(t0, opzData)}</text>`
-        : `<text x="${sinistra}" y="${H-6}">${data(t0, opzData)}</text><text x="${W-destra}" y="${H-6}" text-anchor="end">${data(t1, opzData)}</text>`}
-      <line class="g-mirino" y1="${sopra}" y2="${H-sotto}" stroke="var(--muted)"/>
-      <polyline points="${punti.map(coord).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      ${n<=20 ? punti.map(p=>punto(p,4)).join('') : ''}
-      <g class="g-scelto"></g>
-    </svg>
-    ${n===1 ? '<div class="muted" style="margin-top:8px;">Al prossimo allenamento con questo esercizio comparirà la linea.</div>' : ''}
-    <div class="pr-stats">
-      <div class="stat"><div class="n">${num(val(record))} ${unita}</div><div class="l">Record</div></div>
-      <div class="stat"><div class="n">${n===1 ? '–' : (diff>0?'+':diff<0?'−':'')+num(Math.abs(diff))+' '+unita}</div><div class="l">Dal primo</div></div>
-      <div class="stat"><div class="n">${n}</div><div class="l">${n===1?'Giorno':'Giorni'}</div></div>
-    </div>
-    <details>
-      <summary>Tutti i valori</summary>
-      <table><thead><tr><th>Data</th><th>Serie migliore</th></tr></thead><tbody>
-        ${[...punti].reverse().map(p=>`<tr><td>${dataLunga(p.giorno)}</td><td>${serieTxt(p)}</td></tr>`).join('')}
-      </tbody></table>
-    </details>`;
-
-  document.getElementById('graficoSelect').addEventListener('change', (e)=>{
-    graficoEsercizio = e.target.value;
-    renderGraficoEsercizio();
-  });
-
-  const svg = card.querySelector('svg.grafico');
-  let scelto = n-1;
-  function scegli(i){
-    scelto = Math.max(0, Math.min(n-1, i));
-    const p = punti[scelto], x = px(p).toFixed(1);
-    card.querySelector('.g-lettura .v').textContent = serieTxt(p);
-    card.querySelector('.g-lettura .d').textContent = dataLunga(p.giorno) + (p===record ? ' · record' : '');
-    const mirino = svg.querySelector('.g-mirino');
-    mirino.setAttribute('x1', x); mirino.setAttribute('x2', x);
-    svg.querySelector('.g-scelto').innerHTML = punto(p, 6);
-  }
-  function daPuntatore(e){
-    const r = svg.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*W;
-    let vicino = 0;
-    punti.forEach((p,i)=>{ if(Math.abs(px(p)-x) < Math.abs(px(punti[vicino])-x)) vicino = i; });
-    scegli(vicino);
-  }
-  svg.addEventListener('pointerdown', daPuntatore);
-  svg.addEventListener('pointermove', daPuntatore);
-  svg.addEventListener('keydown', (e)=>{
-    if(e.key==='ArrowLeft'){ e.preventDefault(); scegli(scelto-1); }
-    if(e.key==='ArrowRight'){ e.preventDefault(); scegli(scelto+1); }
-  });
-  scegli(n-1);
 }
 
 function shiftMonth(delta){
