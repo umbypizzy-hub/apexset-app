@@ -379,7 +379,7 @@
   }
 
   .timer-bar{
-    position:fixed; left:50%; transform:translateX(-50%); bottom:64px;
+    position:fixed; left:50%; transform:translateX(-50%); bottom:92px;
     width:100%; max-width:480px; background:var(--accent); color:#00181A;
     display:flex; align-items:center; justify-content:space-between;
     padding:10px 16px; z-index:15; font-weight:700;
@@ -390,6 +390,11 @@
     background:rgba(0,0,0,0.15); border:none; color:#00181A; border-radius:6px;
     padding:6px 10px; font-size:12px; font-weight:700;
   }
+
+  /* durante il riposo la barra sta sopra le schede: pulsante +, avvisi e fine pagina salgono con lei */
+  body:has(.timer-bar) .fab{ bottom:154px; }
+  body:has(.timer-bar) .toast-msg{ bottom:154px; }
+  body:has(.timer-bar) main{ padding-bottom:172px; }
 
   .chart-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
 
