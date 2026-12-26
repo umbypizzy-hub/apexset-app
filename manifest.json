@@ -91,7 +91,7 @@
     {
       "name": "Progressi",
       "short_name": "Progressi",
-      "description": "Vai al calendario dei progressi",
+      "description": "Vai al calendario e ai grafici dei progressi",
       "url": "./ApexSet.html?tab=progressi",
       "icons": [
         {
@@ -149,13 +149,6 @@
   ],
   "screenshots": [
     {
-      "src": "./screenshot-programmi.png",
-      "sizes": "824x1830",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "I tuoi programmi di allenamento"
-    },
-    {
       "src": "./screenshot-allena.png",
       "sizes": "824x1830",
       "type": "image/png",
@@ -167,7 +160,14 @@
       "sizes": "824x1830",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Calendario dei progressi"
+      "label": "Calendario e grafici dei progressi"
+    },
+    {
+      "src": "./screenshot-programmi.png",
+      "sizes": "824x1830",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "I tuoi programmi di allenamento"
     }
   ]
 }
