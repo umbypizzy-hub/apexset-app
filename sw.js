@@ -1,8 +1,12 @@
-const CACHE_NAME = 'apexset-cache-v51';
+const CACHE_NAME = 'apexset-cache-v53';
 const SHELL_URL = './ApexSet.html';
 const FILES_TO_CACHE = [
   SHELL_URL,
   './manifest.json',
+  './fonts/bebas-neue.woff2',
+  './fonts/inter.woff2',
+  './fonts/plex-mono.woff2',
+  './fonts/rajdhani.woff2',
   './icon-32.png',
   './icon-192.png',
   './icon-512.png',
