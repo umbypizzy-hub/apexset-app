@@ -40,12 +40,16 @@
     display:flex; justify-content:center;
     overscroll-behavior-y: contain;
   }
+  /* testata, contenuto, riposo e schede stanno uno sotto l'altro: scorre solo il contenuto e niente lo copre */
   #app{
-    width:100%; max-width:480px; min-height:100vh;
+    --schede-h:calc(68px + env(safe-area-inset-bottom, 0px));
+    --riposo-h:0px;
+    width:100%; max-width:480px; height:100vh; height:100dvh;
     display:flex; flex-direction:column;
     background:var(--bg);
     position:relative;
   }
+  #app:has(> .timer-bar){ --riposo-h:50px; }
   header.top{
     padding:20px 20px 14px;
     display:flex; align-items:baseline; justify-content:space-between;
@@ -72,7 +76,7 @@
   .top .date span::first-letter{ text-transform:uppercase; }
   .top .date svg{ width:14px; height:14px; color:var(--accent); flex-shrink:0; }
 
-  main{ flex:1; padding:16px 16px 96px; overflow-y:auto; overscroll-behavior-y: contain; }
+  main{ flex:1; min-height:0; padding:16px 16px 24px; overflow-y:auto; overscroll-behavior-y: contain; }
 
   .card{
     background:var(--surface); border:1px solid var(--line);
@@ -224,7 +228,7 @@
   .nav-icon-btn-ok:active{ background:var(--ok); color:#0A1F06; transform:scale(0.9); }
 
   .fab{
-    position:fixed; bottom:90px; right:calc(50% - 240px + 18px);
+    position:fixed; bottom:calc(var(--schede-h) + var(--riposo-h) + 16px); right:calc(50% - 240px + 18px);
     width:54px; height:54px; border-radius:50%;
     background:var(--accent); color:#00181A; border:none;
     font-size:26px; font-weight:700;
@@ -283,13 +287,10 @@
   .stepper .unit{ font-size:11px; color:var(--muted); font-weight:600; margin-left:2px; }
 
   nav.tabs{
-    position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
-    width:calc(100% - 24px); max-width:456px;
+    order:2; flex:none; height:var(--schede-h);
     display:flex; gap:2px;
-    background:rgba(27,28,32,0.92); backdrop-filter:blur(14px);
-    border:1px solid var(--line); border-radius:20px;
-    padding:8px; box-shadow:0 8px 28px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,168,255,0.06);
-    z-index:10;
+    background:var(--bg); border-top:1px solid var(--line);
+    padding:6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
   }
   nav.tabs button{
     flex:1; background:none; border:none; color:#6FB8E8;
@@ -307,7 +308,7 @@
   nav.tabs button:not(.active) svg{ filter:drop-shadow(0 0 4px rgba(111,184,232,0.35)); }
   nav.tabs button.active svg{ transform:translateY(-1px); filter:drop-shadow(0 0 6px rgba(0,168,255,0.55)); }
 
-  main{ padding-bottom:118px; }
+  main:has(.fab){ padding-bottom:88px; } /* l'ultimo elemento resta libero dal pulsante + */
 
   .ex-item{
     background:var(--surface-2); border:1px solid var(--line); border-left:3px solid var(--accent);
@@ -360,6 +361,16 @@
     display:grid; grid-template-columns:28px 1fr 1fr 34px; gap:8px; align-items:center;
     margin-bottom:8px;
   }
+  /* schermi stretti: peso e ripetizioni usano anche la colonna della spunta, altrimenti il numero e' tagliato */
+  @media (max-width:480px){
+    .set-row[data-input-row], .set-row-label{ grid-template-columns:18px 1.2fr 1fr; }
+    .set-row[data-input-row] > :last-child, .set-row-label > :last-child{ display:none; }
+    .set-row .stepper{ gap:2px; padding:5px; }
+  }
+  @media (max-width:350px){
+    .set-row .stepper button{ width:30px; }
+    .set-row .stepper .val-input{ font-size:20px; }
+  }
   .set-row .idx{ color:var(--muted); font-size:12px; text-align:center; }
   .set-row input{ text-align:center; }
   .set-row .done-badge{ color:var(--ok); text-align:center; font-size:18px; }
@@ -379,10 +390,10 @@
   }
 
   .timer-bar{
-    position:fixed; left:50%; transform:translateX(-50%); bottom:92px;
-    width:100%; max-width:480px; background:var(--accent); color:#00181A;
+    order:1; flex:none; height:var(--riposo-h);
+    background:var(--accent); color:#00181A;
     display:flex; align-items:center; justify-content:space-between;
-    padding:10px 16px; z-index:15; font-weight:700;
+    padding:0 16px; font-weight:700;
   }
   .timer-bar .t{ font-family:var(--font-cond); font-size:22px; }
   .timer-bar .ctl{ display:flex; gap:8px; }
@@ -390,11 +401,6 @@
     background:rgba(0,0,0,0.15); border:none; color:#00181A; border-radius:6px;
     padding:6px 10px; font-size:12px; font-weight:700;
   }
-
-  /* durante il riposo la barra sta sopra le schede: pulsante +, avvisi e fine pagina salgono con lei */
-  body:has(.timer-bar) .fab{ bottom:154px; }
-  body:has(.timer-bar) .toast-msg{ bottom:154px; }
-  body:has(.timer-bar) main{ padding-bottom:172px; }
 
   .chart-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
 
@@ -458,13 +464,14 @@
   }
   .modal{
     width:100%; max-width:480px; background:var(--surface); border-top:1px solid var(--line);
-    border-radius:16px 16px 0 0; padding:20px; max-height:85vh; overflow-y:auto;
+    border-radius:16px 16px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); max-height:85vh; overflow-y:auto;
     box-shadow:0 -8px 32px rgba(0,0,0,0.5);
   }
   .modal h2{ font-family:var(--font-cond); margin-top:0; }
 
+  body:has(.timer-bar) .toast-msg{ margin-bottom:50px; }
   .toast-msg{
-    position:fixed; left:50%; bottom:80px; transform:translateX(-50%);
+    position:fixed; left:50%; bottom:calc(68px + env(safe-area-inset-bottom, 0px) + 12px); transform:translateX(-50%);
     max-width:calc(100% - 40px); background:var(--surface-2); color:var(--text);
     border:1px solid var(--line); border-radius:8px; padding:10px 16px;
     font-size:13px; text-align:center; z-index:60; box-shadow:0 4px 14px rgba(0,0,0,0.4);
@@ -738,8 +745,7 @@ function renderProgrammi(){
     });
     html += `</div>`;
   }
-  html += `<div style="margin-bottom:80px;"></div>
-  <input type="file" id="importFile" accept="application/json" style="display:none;">`;
+  html += `<input type="file" id="importFile" accept="application/json" style="display:none;">`;
   main.innerHTML = html + `<button class="fab" id="newProgrammaBtn">+</button>`;
 
   setupProgrammiDragReorder();
