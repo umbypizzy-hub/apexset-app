@@ -212,6 +212,8 @@
   .nav-icon-btn:active{ background:var(--surface-2); transform:scale(0.92); }
   .nav-icon-btn.wide{ width:auto; border-radius:22px; padding:0 18px 0 14px; gap:8px; font-size:14px; font-weight:600; }
   .nav-icon-btn.wide svg{ color:var(--accent); }
+  .nav-icon-btn.pronto, .nav-icon-btn.pronto:active{ background:var(--accent); color:var(--on-accent); }
+  .nav-icon-btn.pronto svg{ color:inherit; }
 
   /* ---- campi ---- */
   input[type=text], input[type=number], select{
@@ -295,13 +297,28 @@
     .stepper button{ width:30px; }
     .stepper input[type=number].val-input{ font-size:30px; }
   }
-  .ex-actions{ display:flex; gap:8px; }
-  .ex-actions .btn[data-log]{ flex:2; }
-  .ex-actions .btn[data-skip-serie]{ flex:1; padding:12px 8px; font-size:14px; }
-  .skip-ex-btn{
-    display:block; width:100%; background:none; border:none; color:var(--muted); font-size:13px; font-weight:500;
-    padding:14px 0 12px; margin-bottom:-12px;
+  .last-time{ color:var(--muted); font-size:14px; line-height:1.4; margin-top:16px; }
+  .last-time b{ color:var(--text); font-weight:600; }
+  /* azioni secondarie: tre colonne fisse, cosi' nessuna si sposta sotto il dito */
+  .ex-links{ display:grid; grid-template-columns:repeat(3, auto); justify-content:space-between; margin:6px 0 -8px; }
+  .ex-links button{
+    background:none; border:none; color:var(--muted); font-size:13px; font-weight:500; min-height:44px; padding:0 4px;
   }
+  .ex-links button:disabled{ opacity:0.45; cursor:default; }
+  .ex-links button:not(:disabled):active{ color:var(--text); }
+
+  /* esercizi chiusi: una riga, si aprono con un tocco */
+  .ex-row{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:68px;
+    background:var(--surface); color:var(--text); border:none; border-radius:var(--radius);
+    padding:12px 16px; margin-bottom:10px; text-align:left;
+  }
+  .ex-row .er-text{ min-width:0; }
+  .ex-row .lc-title, .ex-row .lc-sub{ display:block; }
+  .ex-row .count{ font-family:var(--font-mono); font-size:13px; color:var(--muted); flex-shrink:0; display:flex; align-items:center; gap:6px; }
+  .ex-row .count svg{ width:16px; height:16px; }
+  .ex-row.completed .lc-title, .ex-row.skipped .lc-title{ color:var(--muted); }
+  .ex-row.completed .count{ color:var(--accent); }
 
   .timer-bar{
     order:1; flex:none; height:var(--riposo-h);
@@ -384,6 +401,9 @@
     border-radius:var(--radius-ctl); padding:13px 18px;
     font-size:14px; font-weight:500; text-align:center; z-index:60;
   }
+  .toast-msg.con-azione{ display:flex; align-items:center; gap:12px; padding:4px 6px 4px 18px; text-align:left; }
+  .toast-msg button{ background:none; border:none; color:inherit; font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:3px; min-height:44px; padding:0 12px; }
+  .toast-msg button:focus-visible{ outline-color:var(--bg); outline-offset:-4px; }
   @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
 </style>
 </head>
@@ -490,7 +510,7 @@ function init(){
   saveData();
   document.getElementById('topDate').textContent = dateFmt.format(new Date());
   document.querySelectorAll('nav.tabs button').forEach(b=>{
-    b.addEventListener('click', ()=>{ closeModal(); currentTab = b.dataset.tab; programmaApertoId=null; render(); });
+    b.addEventListener('click', ()=>{ closeModal(); togliToastConAzione(); currentTab = b.dataset.tab; programmaApertoId=null; render(); });
   });
 
   // supporto alle scorciatoie del manifest (?tab=allena / programmi / progressi)
@@ -529,7 +549,8 @@ function init(){
 }
 
 function closeModal(){ modalRoot.innerHTML=''; }
-function openModal(html){ modalRoot.innerHTML = `<div class="modal-back" id="modalBack"><div class="modal">${html}</div></div>`;
+function togliToastConAzione(){ const el = document.querySelector('.toast-msg.con-azione'); if(el) el.remove(); }
+function openModal(html){ togliToastConAzione(); modalRoot.innerHTML = `<div class="modal-back" id="modalBack"><div class="modal">${html}</div></div>`;
   document.getElementById('modalBack').addEventListener('click', e=>{ if(e.target.id==='modalBack') closeModal(); });
 }
 
@@ -545,15 +566,23 @@ function confirmDialog(messaggio, onYes){
   document.getElementById('confirmYesBtn').addEventListener('click', ()=>{ onYes(); });
 }
 
-function showToast(messaggio){
+// con annulla il messaggio resta piu' a lungo e mostra il pulsante
+function showToast(messaggio, annulla){
   const existing = document.getElementById('toastMsg');
   if(existing) existing.remove();
   const el = document.createElement('div');
   el.id = 'toastMsg';
   el.className = 'toast-msg';
   el.textContent = messaggio;
+  if(annulla){
+    el.classList.add('con-azione');
+    const b = document.createElement('button');
+    b.textContent = 'Annulla';
+    b.addEventListener('click', ()=>{ el.remove(); annulla(); });
+    el.appendChild(b);
+  }
   document.getElementById('app').appendChild(el);
-  setTimeout(()=>{ el.remove(); }, 2400);
+  setTimeout(()=>{ el.remove(); }, annulla ? 6000 : 2400);
 }
 
 const icona = (d, spessore=2)=> `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${spessore}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -1108,6 +1137,24 @@ function ultimoValorePerEsercizio(nomeEsercizio){
   return null;
 }
 
+// le serie fatte l'ultima volta che l'esercizio compare nello storico
+function ultimeSerie(nomeEsercizio){
+  for(let i=DATA.storico.length-1; i>=0; i--){
+    const ex = DATA.storico[i].esercizi.find(e=>e.nome===nomeEsercizio);
+    const fatte = ex ? ex.serie.filter(s=>!s.saltata) : [];
+    if(fatte.length) return fatte;
+  }
+  return [];
+}
+function formatSerie(s){ return s.peso ? `${s.peso} kg × ${s.reps}` : s.reps===1 ? '1 ripetizione' : `${s.reps} ripetizioni`; }
+function contaSerie(n){ return n===1 ? '1 serie' : n + ' serie'; }
+// "4 serie da 100 kg × 6" se sono tutte uguali, altrimenti una per una
+function riassumiSerie(serie){
+  const testi = serie.map(formatSerie);
+  if(testi.every(x=>x===testi[0])) return `${contaSerie(serie.length)} da ${testi[0]}`;
+  return testi.join(', ');
+}
+
 function contaEsercizi(g){ return g.esercizi.length===1 ? '1 esercizio' : g.esercizi.length + ' esercizi'; }
 
 // il giorno che segue l'ultimo allenamento registrato di questo programma; il primo se non ce ne sono
@@ -1191,15 +1238,29 @@ function renderAllena(){
     <div class="eyebrow" style="margin-left:4px;">${escapeHtml(sess.programmaNome)}</div>
     <h1 class="hero-title">${escapeHtml(sess.giornoNome)}</h1>`;
 
-  const completato = ex => ex.serie.length >= ex.targetSerie || ex.saltato;
-  const corrente = sess.esercizi.findIndex(ex=>!completato(ex)); // solo questo ha il pulsante pieno
+  // un solo esercizio aperto: quello scelto con un tocco, altrimenti il primo da completare
+  const aperto = sess.esercizi[sess.aperto] ? sess.aperto : sess.esercizi.findIndex(ex=>!esercizioCompletato(ex));
 
   sess.esercizi.forEach((ex, exi)=>{
-    const done = completato(ex);
-    html += `<div class="ex-block ${ex.saltato?'skipped':done?'completed':''}">
+    const done = esercizioCompletato(ex);
+    const stato = ex.saltato ? 'skipped' : done ? 'completed' : '';
+    const conta = `${ex.serie.length}/${ex.targetSerie}`;
+
+    if(exi!==aperto){
+      const fatte = ex.serie.filter(s=>!s.saltata);
+      const sotto = ex.saltato ? 'Saltato' : !done ? `${contaSerie(ex.targetSerie)} da ${formatSerie({ peso:ex._peso, reps:ex._reps })}`
+        : fatte.length ? riassumiSerie(fatte) : 'Tutte le serie saltate';
+      html += `<button class="ex-row tap ${stato}" data-apri="${exi}" aria-expanded="false">
+        <span class="er-text"><span class="lc-title">${escapeHtml(ex.nome)}</span><span class="lc-sub">${sotto}</span></span>
+        <span class="count">${stato==='completed' ? icona(ICONA_SPUNTA, 3) : ''}${conta}</span>
+      </button>`;
+      return;
+    }
+
+    html += `<div class="ex-block ${stato}" id="esAperto">
       <div class="ex-head">
         <h3>${escapeHtml(ex.nome)}${ex.saltato?' <span class="badge off">SALTATO</span>':''}</h3>
-        <span class="count">${ex.serie.length}/${ex.targetSerie}</span>
+        <span class="count">${conta}</span>
       </div>`;
 
     if(!ex.saltato || ex.serie.length){
@@ -1214,6 +1275,8 @@ function renderAllena(){
     }
 
     if(!done){
+      const ultime = ultimeSerie(ex.nome);
+      if(ultime.length) html += `<div class="last-time">L'ultima volta: <b>${riassumiSerie(ultime)}</b></div>`;
       html += `<div class="inputs">
         <div>
           <div class="stepper-label">Peso (kg)</div>
@@ -1232,16 +1295,22 @@ function renderAllena(){
           </div>
         </div>
       </div>
-      <div class="ex-actions">
-        <button class="btn ${exi===corrente?'primary':'tonal'}" data-log="${exi}">Registra serie</button>
-        <button class="btn" data-skip-serie="${exi}">Salta serie</button>
-      </div>
-      <button class="skip-ex-btn" data-skip-ex="${exi}">Salta esercizio</button>`;
+      <button class="btn primary full" data-log="${exi}">Registra serie</button>
+      <div class="ex-links">
+        <button data-skip-serie="${exi}">Salta serie</button>
+        <button data-skip-ex="${exi}">Salta esercizio</button>
+        <button data-undo="${exi}" ${ex.serie.length?'':'disabled'}>Annulla ultima serie</button>
+      </div>`;
+    } else {
+      html += `<div class="ex-links">
+        <button data-undo="${exi}">${ex.saltato ? 'Riprendi esercizio' : 'Annulla ultima serie'}</button>
+      </div>`;
     }
     html += `</div>`;
   });
 
   main.innerHTML = html;
+  if(sess.esercizi.length && sess.esercizi.every(esercizioCompletato)) document.getElementById('endSessBtn').classList.add('pronto');
 
   document.getElementById('endSessBtn').addEventListener('click', ()=>{
     confirmDialog('Terminare e salvare questo allenamento?', ()=> terminaSessione());
@@ -1296,9 +1365,9 @@ function renderAllena(){
       const i = parseInt(b.dataset.log);
       const ex = sess.esercizi[i];
       ex.serie.push({ peso: ex._peso, reps: ex._reps });
-      saveData();
+      sess.riposoDi = i; // annullando questa serie si ferma anche il suo riposo
       startRestTimer();
-      renderAllena();
+      dopoSerie(i);
     });
   });
   main.querySelectorAll('[data-skip-serie]').forEach(b=>{
@@ -1306,20 +1375,53 @@ function renderAllena(){
       const i = parseInt(b.dataset.skipSerie);
       const ex = sess.esercizi[i];
       ex.serie.push({ peso:null, reps:null, saltata:true });
-      saveData();
-      renderAllena();
+      dopoSerie(i);
     });
   });
   main.querySelectorAll('[data-skip-ex]').forEach(b=>{
     b.addEventListener('click', ()=>{
       const i = parseInt(b.dataset.skipEx);
       sess.esercizi[i].saltato = true;
-      saveData();
-      renderAllena();
+      dopoSerie(i);
     });
+  });
+  main.querySelectorAll('[data-undo]').forEach(b=>{
+    b.addEventListener('click', ()=> annullaUltimaAzione(sess, parseInt(b.dataset.undo)));
+  });
+  main.querySelectorAll('[data-apri]').forEach(b=>{
+    b.addEventListener('click', ()=> apriEsercizio(parseInt(b.dataset.apri)));
   });
 
   renderTimerBar();
+}
+
+function esercizioCompletato(ex){ return ex.serie.length >= ex.targetSerie || ex.saltato; }
+
+// null: si apre il primo esercizio ancora da completare
+function apriEsercizio(i){
+  DATA.sessioneAttiva.aperto = i;
+  saveData();
+  renderAllena();
+  const el = document.getElementById('esAperto');
+  if(el) el.scrollIntoView({ block:'nearest' });
+}
+// finito l'esercizio si passa al successivo, con un messaggio per tornare indietro
+function dopoSerie(i){
+  const sess = DATA.sessioneAttiva, ex = sess.esercizi[i];
+  if(!esercizioCompletato(ex)){ apriEsercizio(i); return; }
+  apriEsercizio(null);
+  showToast(ex.saltato ? 'Esercizio saltato' : 'Esercizio completato', ()=> annullaUltimaAzione(sess, i));
+}
+function annullaUltimaAzione(sess, i){
+  if(DATA.sessioneAttiva !== sess || currentTab !== 'allena') return;
+  const ex = sess.esercizi[i];
+  if(ex.saltato) ex.saltato = false;
+  else {
+    const tolta = ex.serie.pop();
+    if(tolta && !tolta.saltata && sess.riposoDi === i){ stopRestTimer(); sess.riposoDi = null; }
+  }
+  const msg = document.getElementById('toastMsg'); if(msg) msg.remove();
+  apriEsercizio(i);
 }
 
 function startSessione(programmaId, giornoId){
@@ -1360,6 +1462,7 @@ function terminaSessione(){
   DATA.sessioneAttiva = null;
   stopRestTimer();
   saveData();
+  closeModal();
   currentTab = 'progressi';
   calView = { year: new Date().getFullYear(), month: new Date().getMonth() };
   render();
