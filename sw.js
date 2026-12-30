@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apexset-cache-v57';
+const CACHE_NAME = 'apexset-cache-v58';
 const SHELL_URL = './ApexSet.html';
 const FILES_TO_CACHE = [
   SHELL_URL,
@@ -10,10 +10,10 @@ const FILES_TO_CACHE = [
   './fonts/barlow-condensed-600.woff2',
   './fonts/barlow-condensed-700.woff2',
   './fonts/rajdhani.woff2',
-  './icon-32.png',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-180.png',
+  './icon-dischi-32.png',
+  './icon-dischi-192.png',
+  './icon-dischi-512.png',
+  './icon-dischi-180.png',
   './screenshot-programmi.png',
   './screenshot-allena.png',
   './screenshot-progressi.png'
@@ -100,8 +100,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification('ApexSet', {
       body: data,
-      icon: './icon-192.png',
-      badge: './icon-192.png'
+      icon: './icon-dischi-192.png',
+      badge: './icon-dischi-192.png'
     })
   );
 });
