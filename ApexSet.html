@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ApexSet — Allenamento</title>
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -80,18 +80,14 @@
 
   /* ---- testi ---- */
   .muted{ color:var(--muted); font-size:14px; }
-  .eyebrow, .menu-title, .section-title{
-    font-family:var(--font-mono); font-weight:500; font-size:12px; line-height:1.4;
-    letter-spacing:1.2px; text-transform:uppercase;
-  }
-  .eyebrow{ color:var(--accent); margin-bottom:8px; }
+  .eyebrow, .menu-title, .section-title{ font-weight:600; font-size:14px; line-height:1.4; }
+  .eyebrow{ color:var(--muted); margin-bottom:6px; }
   .menu-title, .section-title{ color:var(--muted); margin:0 0 10px 4px; }
   .hero-title{
     font-family:var(--font-display); font-weight:400; font-size:28px; line-height:1.05;
     letter-spacing:0.3px; text-transform:uppercase; color:var(--text); margin:0 4px 14px;
     overflow-wrap:anywhere;
   }
-  .hero-title .accent-line{ color:var(--accent); }
   .hero-sub{ color:var(--muted); font-size:14px; line-height:1.5; margin:-6px 4px 18px; }
   .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 
@@ -131,15 +127,15 @@
   /* prossimo allenamento: il riquadro principale di Allena */
   .next-card{ background:var(--surface); border-radius:var(--radius); padding:20px 18px 18px; margin-bottom:24px; }
   .next-card .nc-title{
-    font-family:var(--font-display); font-size:24px; line-height:1.1; letter-spacing:0.3px;
+    font-family:var(--font-display); font-size:60px; line-height:0.95; letter-spacing:0.3px;
     text-transform:uppercase; margin:0 0 14px; font-weight:400; overflow-wrap:anywhere;
   }
-  .next-card .nc-sub{ color:var(--muted); font-size:13px; margin:14px 0 16px; }
-  .pills{ display:flex; flex-wrap:wrap; gap:8px; }
-  .pill{
-    background:var(--well); color:var(--text); border-radius:20px; padding:7px 13px;
-    font-size:13px; font-weight:500; line-height:1.2;
-  }
+  .next-card .nc-title.lungo{ font-size:38px; line-height:1; }
+  .nc-list{ list-style:none; margin:0 0 18px; padding:0; }
+  .nc-list li{ display:flex; justify-content:space-between; gap:12px; padding:9px 0; font-size:15px; }
+  .nc-list li + li{ border-top:1px solid var(--line); }
+  .nc-list li span:first-child{ min-width:0; overflow-wrap:anywhere; }
+  .nc-list li span:last-child{ color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
 
   /* menu a elenco (Impostazioni): un riquadro per gruppo, una riga per voce */
   .menu{ background:var(--surface); border-radius:var(--radius); margin-bottom:24px; overflow:hidden; }
@@ -177,8 +173,8 @@
   .badge.off{ background:var(--well); color:var(--muted); }
 
   /* ---- pulsanti ---- */
-  button{ font-family:inherit; cursor:pointer; }
-  button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  button{ font-family:inherit; cursor:pointer; touch-action:manipulation; } /* niente zoom col doppio tocco sui pulsanti */
+  button:focus-visible, [role=button]:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   .btn{
     background:var(--surface-2); color:var(--text); border:none;
     border-radius:var(--radius-ctl); min-height:50px; padding:12px 16px; font-size:15px; font-weight:600;
@@ -202,6 +198,14 @@
   .prog-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 4px 14px; font-size:15px; font-weight:600; }
   .prog-row > span{ min-width:0; overflow-wrap:anywhere; }
   .back-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+  /* durante l'allenamento la testata lascia il posto agli esercizi */
+  #app.in-corso header.top{ display:none; }
+  #app.in-corso main{ padding-top:calc(12px + env(safe-area-inset-top, 0px)); }
+  .sess-row h1{
+    flex:1; min-width:0; margin:0; font-family:var(--font-display); font-weight:400; font-size:26px; line-height:1;
+    text-transform:uppercase; letter-spacing:0.3px; padding-top:3px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
   .nav-icon-btn{
     background:var(--surface); border:none; color:var(--text);
     width:44px; height:44px; border-radius:50%;
@@ -359,13 +363,15 @@
   .calendar-day{
     width:42px; height:42px; max-width:100%; display:flex; align-items:center; justify-content:center;
     border-radius:50%; font-size:15px; font-weight:500; cursor:pointer;
+    background:none; border:none; padding:0; color:var(--text);
     transition:transform 0.12s ease;
   }
+  .calendar-day:disabled{ opacity:0.45; cursor:default; }
   .calendar-day.cal-empty{ visibility:hidden; }
   .calendar-day.rest{ color:var(--muted); }
-  .calendar-day.rest:active{ background:var(--surface-2); }
+  .calendar-day.rest:not(:disabled):active{ background:var(--surface-2); }
   .calendar-day.trained{ background:var(--accent); color:var(--on-accent); font-weight:700; }
-  .calendar-day:active{ transform:scale(0.92); }
+  .calendar-day:not(:disabled):active{ transform:scale(0.92); }
   .calendar-day.today.rest{ outline:1.5px dashed var(--accent); outline-offset:-1.5px; color:var(--accent); font-weight:600; }
   .calendar-day.today.trained{ outline:2px solid var(--accent); outline-offset:2px; }
   .calendar-legend{ display:flex; gap:20px; margin:16px 4px 0; padding-top:16px; border-top:1px solid var(--line); }
@@ -373,6 +379,20 @@
   .legend-item .dot{ width:12px; height:12px; border-radius:50%; flex-shrink:0; }
   .legend-item .dot-accent{ background:var(--accent); }
   .legend-item .dot-today{ border:1.5px dashed var(--accent); }
+
+  /* ---- andamento degli esercizi ---- */
+  .andamento{ list-style:none; margin:0; padding:0 18px; background:var(--surface); border-radius:var(--radius); }
+  .andamento li{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0; }
+  .andamento li + li{ border-top:1px solid var(--line); }
+  .andamento .a-nome{ min-width:0; }
+  .andamento .a-nome b{ display:block; font-size:16px; font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+  .andamento .a-nome span{ display:block; color:var(--muted); font-size:13px; line-height:1.4; margin-top:3px; }
+  .andamento .a-ora{ text-align:right; flex-shrink:0; }
+  .andamento .a-ora b{ display:block; font-family:var(--font-display); font-weight:400; font-size:30px; line-height:1; white-space:nowrap; }
+  .andamento .a-ora b small{ font-family:var(--font-body); font-size:13px; font-weight:500; color:var(--muted); }
+  .andamento .a-ora span{ display:block; font-size:13px; color:var(--muted); margin-top:3px; }
+  .andamento .a-ora span.su{ color:var(--accent); font-weight:600; }
+  .progressi-titolo{ margin-top:26px; }
 
   .ex-item .add-serie{ background:var(--surface); }
 
@@ -441,7 +461,11 @@ function loadData(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
     d = raw ? JSON.parse(raw) : null;
-  }catch(e){ d = null; }
+  }catch(e){
+    // dati illeggibili: se ne tiene una copia, perche' init() salva subito e li sovrascriverebbe
+    try{ localStorage.setItem(STORE_KEY + '_illeggibile', localStorage.getItem(STORE_KEY)); }catch(err){}
+    d = null;
+  }
   if(!d) d = { programmi: [], programmaAttivoId: null, storico: [], sessioneAttiva: null, impostazioni: { restSeconds: 90 } };
   if(!d.impostazioni) d.impostazioni = { restSeconds: 90 };
   if(!d.storico) d.storico = [];
@@ -453,8 +477,11 @@ function loadData(){
     d.programmi = groupFlatSchede(d.schede || []);
     delete d.schede;
   }
+  d.storico = inOrdineDiData(d.storico);
   return d;
 }
+// i pesi proposti e "l'ultima volta" vengono dalla fine dello storico: deve restare in ordine di data
+function inOrdineDiData(storico){ return storico.slice().sort((x,y)=> new Date(x.data) - new Date(y.data)); }
 function saveData(){ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
 let DATA = null;
 
@@ -500,6 +527,12 @@ document.addEventListener('click', (e)=>{
   }
 }, true);
 
+// tastiera: Invio e Spazio sulle card valgono un tocco, Esc chiude la finestra
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Escape' && !modalConCampi()){ closeModal(); return; }
+  if((e.key==='Enter' || e.key===' ') && e.target.matches('[role=button]')){ e.preventDefault(); e.target.click(); }
+});
+
 const main = document.getElementById('main');
 const modalRoot = document.getElementById('modalRoot');
 
@@ -536,11 +569,11 @@ function init(){
         let arr = Array.isArray(parsed) ? parsed : (parsed.programmi || parsed.schede || []);
         if(!Array.isArray(arr) || arr.length===0){ showToast('File non valido: nessun dato trovato'); return; }
         const nuoviProgrammi = (arr[0] && Array.isArray(arr[0].giorni)) ? arr : groupFlatSchede(arr);
-        const { countP, countG } = mergeProgrammi(nuoviProgrammi);
+        const esito = mergeProgrammi(nuoviProgrammi);
         saveData();
         currentTab = 'programmi'; programmiDa = 'impostazioni'; programmaApertoId = null;
         render();
-        showToast(`Importati: ${countP} nuovi programmi, ${countG} giorni aggiunti`);
+        showToast(messaggioImport(esito));
       }catch(err){
         showToast('Errore aprendo il file: ' + err.message);
       }
@@ -550,9 +583,11 @@ function init(){
 
 function closeModal(){ modalRoot.innerHTML=''; }
 function togliToastConAzione(){ const el = document.querySelector('.toast-msg.con-azione'); if(el) el.remove(); }
-function openModal(html){ togliToastConAzione(); modalRoot.innerHTML = `<div class="modal-back" id="modalBack"><div class="modal">${html}</div></div>`;
-  document.getElementById('modalBack').addEventListener('click', e=>{ if(e.target.id==='modalBack') closeModal(); });
+function openModal(html){ togliToastConAzione(); modalRoot.innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  document.getElementById('modalBack').addEventListener('click', e=>{ if(e.target.id==='modalBack' && !modalConCampi()) closeModal(); });
 }
+// una finestra con campi si chiude solo dai suoi pulsanti, per non buttare via quello che si sta scrivendo
+function modalConCampi(){ return !!modalRoot.querySelector('input, select'); }
 
 function confirmDialog(messaggio, onYes){
   openModal(`
@@ -607,7 +642,7 @@ function renderImpostazioni(){
       </button>`;
   const attivo = DATA.programmi.find(p=>p.id===DATA.programmaAttivoId);
   let html = `
-    <h1 class="hero-title">LE TUE <span class="accent-line">IMPOSTAZIONI</span></h1>
+    <h1 class="hero-title">Impostazioni</h1>
 
     <h2 class="menu-title">Allenamento</h2>
     <div class="menu">
@@ -654,6 +689,7 @@ function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>{
     b.classList.toggle('active', b.dataset.tab === (currentTab==='programmi' ? 'impostazioni' : currentTab));
   });
+  document.getElementById('app').classList.toggle('in-corso', currentTab==='allena' && !!DATA.sessioneAttiva);
   if(currentTab==='programmi') renderProgrammi();
   else if(currentTab==='allena') renderAllena();
   else if(currentTab==='progressi') renderProgressi();
@@ -675,14 +711,14 @@ function renderProgrammi(){
         ${icona(ICONA_INDIETRO, 2.4)}
       </button>
     </div>
-    <h1 class="hero-title">I TUOI <span class="accent-line">PROGRAMMI</span></h1>`;
+    <h1 class="hero-title">Programmi</h1>`;
   if(DATA.programmi.length===0){
     html += `<div class="empty"><div class="big">Ancora nessun programma</div>Crea il tuo primo piano d'allenamento, oppure importane uno da file</div>`;
   } else {
     html += `<div id="programmiList">`;
     DATA.programmi.forEach(p=>{
       const attivo = p.id === DATA.programmaAttivoId;
-      html += `<div class="list-card tap" data-programma-id="${p.id}">
+      html += `<div class="list-card tap" role="button" tabindex="0" data-programma-id="${p.id}">
         <div>
           <div class="lc-title">${escapeHtml(p.nome)} ${attivo?'<span class="badge">ATTIVO</span>':''}</div>
           <div class="lc-sub">${p.giorni.length===1 ? '1 giorno' : p.giorni.length + ' giorni'}</div>
@@ -765,7 +801,7 @@ function renderProgrammaDetail(programmaId){
   } else {
     html += `<h2 class="section-title">I giorni</h2>`;
     p.giorni.forEach(g=>{
-      html += `<div class="list-card tap" data-open-giorno="${g.id}">
+      html += `<div class="list-card tap" role="button" tabindex="0" data-open-giorno="${g.id}">
         <div>
           <div class="lc-title">${escapeHtml(g.nome)}</div>
           <div class="lc-sub">${contaEsercizi(g)}</div>
@@ -851,6 +887,7 @@ function openGiornoEditor(programmaId, giornoId){
     document.getElementById('saveGBtn').addEventListener('click', ()=>{
       if(!draft.nome.trim()){ showToast('Dai un nome al giorno'); return; }
       draft.esercizi = draft.esercizi.filter(e=>e.nome.trim());
+      draft.esercizi.forEach(e=>{ e.serie = Math.max(1, Math.round(e.serie)); }); // con 0 serie risulterebbe gia' completato
       const idx = p.giorni.findIndex(g=>g.id===draft.id);
       if(idx>=0) p.giorni[idx] = draft; else p.giorni.push(draft);
       saveData(); closeModal(); render();
@@ -872,7 +909,7 @@ function exportProgrammi(){
   const blob = new Blob([JSON.stringify(DATA.programmi, null, 2)], { type:'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'ferro-programmi.json';
+  a.href = url; a.download = 'apexset-programmi.json';
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
   showToast('Programmi esportati');
@@ -933,7 +970,7 @@ function mergeStorico(allenamenti){
   if(nuovi.length){
     const precedente = DATA.storico;
     // in ordine di data: i pesi proposti in Allena vengono dall'ultimo allenamento della lista
-    DATA.storico = precedente.concat(nuovi).sort((x,y)=> new Date(x.data) - new Date(y.data));
+    DATA.storico = inOrdineDiData(precedente.concat(nuovi));
     try{ saveData(); }
     catch(err){ DATA.storico = precedente; throw err; }
   }
@@ -956,24 +993,33 @@ function importaStorico(allenamenti){
 }
 
 function mergeProgrammi(nuoviProgrammi){
-  let countP=0, countG=0;
+  let countP=0, countG=0, presenti=0;
+  const firma = g => JSON.stringify([g.nome, g.esercizi.map(e=>[e.nome, e.serie, e.reps, e.peso])]);
   nuoviProgrammi.forEach(np=>{
     if(!np || !np.nome) return;
     let existing = DATA.programmi.find(p=>p.nome===np.nome);
     if(!existing){ existing = { id: uid(), nome: np.nome, giorni: [] }; DATA.programmi.push(existing); countP++; }
     (np.giorni||[]).forEach(g=>{
       if(!g || !g.nome) return;
-      existing.giorni.push({
+      const giorno = {
         id: uid(), nome: g.nome,
         esercizi: (g.esercizi||[]).map(e=>({
           id: uid(), nome: e.nome||'',
           serie: parseInt(e.serie)||3, reps: parseInt(e.reps)||10, peso: parseFloat(e.peso)||0
         })).filter(e=>e.nome.trim())
-      });
+      };
+      // un giorno identico c'e' gia': reimportare la propria copia non lo raddoppia
+      if(existing.giorni.some(x=>firma(x)===firma(giorno))){ presenti++; return; }
+      existing.giorni.push(giorno);
       countG++;
     });
   });
-  return { countP, countG };
+  return { countP, countG, presenti };
+}
+
+function messaggioImport({ countP, countG, presenti }){
+  if(!countP && !countG) return presenti ? 'Nessuna novità: questi programmi ci sono già' : 'File non valido: nessun programma trovato';
+  return `Importati: ${countP===1 ? '1 nuovo programma' : countP + ' nuovi programmi'}, ${countG===1 ? '1 giorno aggiunto' : countG + ' giorni aggiunti'}` + (presenti ? `, ${presenti} già presenti` : '');
 }
 
 function handleImportFile(e){
@@ -995,12 +1041,12 @@ function handleImportFile(e){
         // formato legacy: array di "schede" flat -> raggruppa per prefisso [Nome]
         nuoviProgrammi = groupFlatSchede(arr);
       }
-      const { countP, countG } = mergeProgrammi(nuoviProgrammi);
+      const esito = mergeProgrammi(nuoviProgrammi);
       saveData();
       if(currentTab !== 'programmi'){ currentTab = 'programmi'; programmiDa = 'impostazioni'; }
       programmaApertoId = null;
       render();
-      showToast(`Importati: ${countP} nuovi programmi, ${countG} giorni aggiunti`);
+      showToast(messaggioImport(esito));
     }catch(err){
       showToast('Errore nella lettura del file: ' + err.message);
     }
@@ -1104,6 +1150,12 @@ function setupProgrammiDragReorder(){
       document.removeEventListener('pointercancel', onUp);
     }
 
+    // tastiera e lettori di schermo non generano pointer: arrivano solo come click con detail 0
+    card.addEventListener('click', (e)=>{
+      if(e.detail!==0) return;
+      programmaApertoId = card.dataset.programmaId;
+      render();
+    });
     card.addEventListener('pointerdown', (e)=>{
       if(e.pointerType==='mouse' && e.button!==0) return;
       startY = e.clientY; startX = e.clientX;
@@ -1174,11 +1226,11 @@ function renderAllena(){
 
     if(!programma){
       let html = `
-        <h1 class="hero-title">INIZIA UNA <span class="accent-line">SESSIONE</span></h1>`;
+        <h1 class="hero-title">Nessun programma attivo</h1>`;
       if(DATA.programmi.length===0){
-        html += `<div class="hero-sub">Non hai ancora nessun programma. Crea il tuo primo piano d'allenamento, oppure importalo da file.</div>`;
+        html += `<div class="hero-sub">Crea il tuo primo piano d'allenamento, oppure importalo da file.</div>`;
       } else {
-        html += `<div class="hero-sub">Non hai un programma attivo. Vai in Programmi, aprine uno e tocca "Imposta come attivo".</div>`;
+        html += `<div class="hero-sub">Vai in Programmi, aprine uno e tocca "Imposta come attivo".</div>`;
       }
       html += `<button class="btn primary full" id="goToProgBtn">Vai a Programmi</button>`;
       main.innerHTML = html;
@@ -1188,7 +1240,6 @@ function renderAllena(){
     }
 
     let html = `
-      <h1 class="hero-title">SCEGLI IL TUO <span class="accent-line">ALLENAMENTO</span></h1>
       <div class="prog-row">
         <span>${escapeHtml(programma.nome)}</span>
         <button class="manage-link" id="cambiaProgBtn">Cambia</button>
@@ -1198,21 +1249,18 @@ function renderAllena(){
       html += `<div class="empty"><div class="big">Questo programma è ancora vuoto</div>Tocca Cambia e aggiungi un giorno al programma per iniziare ad allenarti</div>`;
     } else {
       const prossimo = prossimoGiorno(programma);
-      const nomi = prossimo.esercizi.map(e=>e.nome);
-      html += `<div class="next-card">
+            html += `<div class="next-card">
         <div class="eyebrow">Prossimo allenamento</div>
-        <h2 class="nc-title">${escapeHtml(prossimo.nome)}</h2>
-        <div class="pills">
-          ${nomi.slice(0,3).map(n=>`<span class="pill">${escapeHtml(n)}</span>`).join('')}
-          ${nomi.length>3 ? `<span class="pill">+${nomi.length-3}</span>` : ''}
-        </div>
-        <div class="nc-sub">${contaEsercizi(prossimo)}</div>
+        <h1 class="nc-title ${prossimo.nome.length>12?'lungo':''}">${escapeHtml(prossimo.nome)}</h1>
+        <ul class="nc-list">
+          ${prossimo.esercizi.map(e=>`<li><span>${escapeHtml(e.nome)}</span><span>${e.serie} × ${e.reps}</span></li>`).join('')}
+        </ul>
         <button class="btn primary full" data-start="${prossimo.id}">Inizia</button>
       </div>`;
       const altri = programma.giorni.filter(g=>g!==prossimo);
       if(altri.length) html += `<h2 class="section-title">Altri giorni</h2>`;
       altri.forEach(g=>{
-        html += `<div class="list-card tap" data-start="${g.id}">
+        html += `<div class="list-card tap" role="button" tabindex="0" data-start="${g.id}">
           <div>
             <div class="lc-title">${escapeHtml(g.nome)}</div>
             <div class="lc-sub">${contaEsercizi(g)}</div>
@@ -1231,12 +1279,11 @@ function renderAllena(){
 
   const sess = DATA.sessioneAttiva;
   let html = `
-    <div class="back-row">
+    <div class="back-row sess-row">
       <button class="nav-icon-btn" id="cancelSessBtn" aria-label="Annulla allenamento">${icona(ICONA_CHIUDI, 2.4)}</button>
+      <h1>${escapeHtml(sess.giornoNome)}</h1>
       <button class="nav-icon-btn wide" id="endSessBtn">${icona(ICONA_SPUNTA, 2.6)}Termina</button>
-    </div>
-    <div class="eyebrow" style="margin-left:4px;">${escapeHtml(sess.programmaNome)}</div>
-    <h1 class="hero-title">${escapeHtml(sess.giornoNome)}</h1>`;
+    </div>`;
 
   // un solo esercizio aperto: quello scelto con un tocco, altrimenti il primo da completare
   const aperto = sess.esercizi[sess.aperto] ? sess.aperto : sess.esercizi.findIndex(ex=>!esercizioCompletato(ex));
@@ -1269,7 +1316,7 @@ function renderAllena(){
         const s = ex.serie[si];
         if(!s) html += `<div class="step ${!done && si===ex.serie.length?'now':''}"><span class="dot">${si+1}</span></div>`;
         else if(s.saltata) html += `<div class="step skip"><span class="dot">${icona(ICONA_SALTATA, 2.6)}</span><span class="lab">saltata</span></div>`;
-        else html += `<div class="step done"><span class="dot">${icona(ICONA_SPUNTA, 3)}</span><span class="lab">${s.peso}<wbr>×${s.reps}</span></div>`;
+        else html += `<div class="step done"><span class="dot">${icona(ICONA_SPUNTA, 3)}</span><span class="lab">${s.peso ? `${s.peso}<wbr>×${s.reps}` : `${s.reps} rip.`}</span></div>`;
       }
       html += `</div>`;
     }
@@ -1609,6 +1656,59 @@ function sessioniDelGiorno(dateObj){
   return DATA.storico.filter(s => sameDay(new Date(s.data), dateObj));
 }
 
+/* Andamento: per ogni allenamento conta la serie migliore (piu' peso; a parita', piu' ripetizioni).
+   La variazione e' rispetto al primo allenamento degli ultimi 30 giorni prima dell'ultimo. */
+const migliore = (a, b)=> b.peso > a.peso || (b.peso === a.peso && b.reps > a.reps) ? b : a;
+const giornoMeseFmt = new Intl.DateTimeFormat('it-IT', { day:'numeric', month:'short' });
+const giornoMeseAnnoFmt = new Intl.DateTimeFormat('it-IT', { day:'numeric', month:'short', year:'numeric' });
+function formatGiorno(data){
+  return (data.getFullYear()===new Date().getFullYear() ? giornoMeseFmt : giornoMeseAnnoFmt).format(data);
+}
+function andamentoEsercizi(){
+  const perNome = new Map();
+  DATA.storico.forEach(sess=>{
+    sess.esercizi.forEach(ex=>{
+      const fatte = ex.serie.filter(s=>!s.saltata && s.reps>0);
+      if(!ex.nome || !fatte.length) return;
+      if(!perNome.has(ex.nome)) perNome.set(ex.nome, []);
+      perNome.get(ex.nome).push({ ...fatte.reduce(migliore), data:new Date(sess.data) });
+    });
+  });
+  return [...perNome].map(([nome, volte])=>{
+    const ultima = volte[volte.length-1];
+    const limite = new Date(ultima.data); limite.setDate(limite.getDate()-30);
+    return {
+      nome, ultima,
+      record: volte.reduce(migliore), // a parita' resta il primo
+      confronto: volte.length>1 ? volte.find(v=>v.data>=limite) : null
+    };
+  }).sort((a,b)=> b.ultima.data - a.ultima.data); // stabile: nello stesso allenamento vale l'ordine degli esercizi
+}
+function testoVariazione({ ultima, confronto }){
+  if(!confronto) return { testo:'Prima volta' };
+  if(confronto===ultima) return { testo:'Nessun confronto recente' };
+  const dal = ' dal ' + formatGiorno(confronto.data);
+  const segno = n => (n>0 ? '+' : '−') + Math.abs(Math.round(n*100)/100);
+  const kg = ultima.peso - confronto.peso, rip = ultima.reps - confronto.reps;
+  if(kg) return { testo: segno(kg) + ' kg' + dal, su: kg>0 };
+  if(rip) return { testo: segno(rip) + ' rip.' + dal, su: rip>0 };
+  return { testo: 'Stabile' + dal };
+}
+function renderAndamento(){
+  const esercizi = andamentoEsercizi();
+  if(!esercizi.length) return '';
+  return `<h2 class="section-title progressi-titolo">I tuoi esercizi</h2>
+    <ul class="andamento">${esercizi.map(e=>{
+      const v = testoVariazione(e), u = e.ultima;
+      const pariAlRecord = e.record.peso===u.peso && e.record.reps===u.reps;
+      const sotto = e.confronto && e.record===u ? 'È il tuo record' : pariAlRecord ? 'Ultima volta ' + formatGiorno(u.data) : `Record ${formatSerie(e.record)}, ${formatGiorno(e.record.data)}`;
+      return `<li>
+        <div class="a-nome"><b>${escapeHtml(e.nome)}</b><span>${sotto}</span></div>
+        <div class="a-ora"><b>${u.peso ? `${u.peso} <small>kg × ${u.reps}</small>` : `${u.reps} <small>${u.reps===1?'ripetizione':'ripetizioni'}</small>`}</b><span class="${v.su?'su':''}">${v.testo}</span></div>
+      </li>`;
+    }).join('')}</ul>`;
+}
+
 function renderProgressi(){
   const { year, month } = calView;
   const first = new Date(year, month, 1);
@@ -1618,7 +1718,7 @@ function renderProgressi(){
   const today = new Date();
 
   let html = `
-    <h1 class="hero-title">I TUOI <span class="accent-line">PROGRESSI</span></h1>
+    <h1 class="hero-title">Progressi</h1>
     <div class="hero-sub">Tocca un giorno per vedere un allenamento o aggiungerne uno.</div>
 
     <div class="calendar-card">
@@ -1636,14 +1736,16 @@ function renderProgressi(){
     const sessions = sessioniDelGiorno(dateObj);
     const trained = sessions.length > 0;
     const isToday = sameDay(dateObj, today);
-    html += `<div class="calendar-day ${trained?'trained':'rest'} ${isToday?'today':''}" data-cal-day="${dateObj.getTime()}">${d}</div>`;
+    const futuro = dateObj > today && !trained; // non si registra un allenamento non ancora fatto
+    const etichetta = dateFmt.format(dateObj) + (isToday ? ', oggi' : '') + (trained ? ', allenamento registrato' : '');
+    html += `<button class="calendar-day ${trained?'trained':'rest'} ${isToday?'today':''}" data-cal-day="${dateObj.getTime()}" aria-label="${etichetta}" ${futuro?'disabled':''}>${d}</button>`;
   }
   html += `</div>
     <div class="calendar-legend">
       <div class="legend-item"><span class="dot dot-accent"></span>Allenamento</div>
       <div class="legend-item"><span class="dot dot-today"></span>Oggi</div>
     </div>
-    </div>`;
+    </div>` + renderAndamento();
 
   main.innerHTML = html;
   document.getElementById('calPrev').addEventListener('click', ()=> shiftMonth(-1));
@@ -1670,7 +1772,7 @@ function openSessioniGiornoModal(sessions){
   let html = `<h2>Allenamenti di questo giorno</h2>`;
   sessions.forEach(s=>{
     const titolo = s.giornoNome ? `${s.programmaNome} — ${s.giornoNome}` : (s.programmaNome || s.schedaNome || 'Allenamento');
-    html += `<div class="card tap" data-open-sess="${s.id}"><div style="font-weight:600;">${escapeHtml(titolo)}</div></div>`;
+    html += `<div class="card tap" role="button" tabindex="0" data-open-sess="${s.id}"><div style="font-weight:600;">${escapeHtml(titolo)}</div></div>`;
   });
   openModal(html);
   document.querySelectorAll('[data-open-sess]').forEach(el=>{
@@ -1680,20 +1782,21 @@ function openSessioniGiornoModal(sessions){
 
 function openSessioneDetail(id){
   const sess = DATA.storico.find(s=>s.id===id);
-  const titolo = sess.giornoNome ? `${sess.programmaNome} — ${sess.giornoNome}` : (sess.programmaNome || sess.schedaNome || 'Allenamento');
+  const titolo = sess.giornoNome || sess.programmaNome || sess.schedaNome || 'Allenamento';
+  const quando = dateFmt.format(new Date(sess.data));
   let body = sess.esercizi.map(ex=>`
     <div class="detail-ex-box">
       <div class="ex-name">${escapeHtml(ex.nome)}</div>
       <div class="serie-chips">
         ${ex.serie.map(s=> s.saltata
           ? `<div class="serie-chip skipped">saltata</div>`
-          : `<div class="serie-chip">${s.peso} kg × ${s.reps}</div>`
+          : `<div class="serie-chip">${formatSerie(s)}</div>`
         ).join('')}
       </div>
     </div>`).join('');
   openModal(`
     <h2>${escapeHtml(titolo)}</h2>
-    <div class="muted when">${dateFmt.format(new Date(sess.data))}</div>
+    <div class="muted when">${sess.giornoNome && sess.programmaNome ? escapeHtml(sess.programmaNome) + ', ' : ''}${quando}</div>
     ${body}
     <button class="btn full" id="editHistBtn" style="margin-top:10px;">Modifica allenamento</button>
     <button class="btn danger full" id="delHistBtn" style="margin-top:10px;">Elimina allenamento</button>
@@ -1781,7 +1884,7 @@ function openNuovaSessioneSetup(dateObj){
     }
     openSessioneEditor(draft, {
       onSave: (finalDraft)=>{
-        DATA.storico.push(finalDraft);
+        DATA.storico = inOrdineDiData(DATA.storico.concat(finalDraft));
         saveData(); closeModal(); renderProgressi();
       },
       onCancel: ()=> openNuovaSessioneSetup(dateObj),
@@ -1876,11 +1979,13 @@ function escapeAttr(str){ return escapeHtml(str); }
 
 /* ============ init ============ */
 init();
+// chiede al browser di non cancellare i dati quando lo spazio scarseggia
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 ripristinaRestTimer();
 
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden) return;
-  closeModal();
+  if(!modalConCampi()) closeModal();
   if(restTimer.active) tieniSchermoAcceso();
   aggiornaRestTimer();
   cercaAggiornamento();
