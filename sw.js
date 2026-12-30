@@ -1,11 +1,14 @@
-const CACHE_NAME = 'apexset-cache-v55';
+const CACHE_NAME = 'apexset-cache-v57';
 const SHELL_URL = './ApexSet.html';
 const FILES_TO_CACHE = [
   SHELL_URL,
   './manifest.json',
-  './fonts/bebas-neue.woff2',
-  './fonts/inter.woff2',
-  './fonts/plex-mono.woff2',
+  './fonts/barlow-400.woff2',
+  './fonts/barlow-500.woff2',
+  './fonts/barlow-600.woff2',
+  './fonts/barlow-700.woff2',
+  './fonts/barlow-condensed-600.woff2',
+  './fonts/barlow-condensed-700.woff2',
   './fonts/rajdhani.woff2',
   './icon-32.png',
   './icon-192.png',
